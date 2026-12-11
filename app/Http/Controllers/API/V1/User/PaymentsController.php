@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\API\V1\User;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\SinglePaymentResource;
-use App\Models\Category;
 use App\Models\Payment;
 use App\Models\PaymentNote;
+use App\Services\PaymentService;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,43 +17,26 @@ use Illuminate\Support\Str;
 class PaymentsController extends Controller
 {
     /**
-     * Display a listing of payments grouped by category.
+     * Display the month's payments, grouped by category (view=category) or as a latest-first list.
      */
-    public function index(Request $request)
+    public function index(Request $request, PaymentService $paymentService): JsonResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'year' => 'required|integer|min:2000|max:2100',
             'month' => 'required|integer|min:1|max:12',
+            'view' => 'nullable|string|in:list,category',
         ]);
 
-        $startDate = Carbon::createFromDate($request->year, $request->month, 1)->startOfMonth();
-        $endDate = $startDate->copy()->endOfMonth();
         $userId = $request->user()->id;
+        $year = (int) $validated['year'];
+        $month = (int) $validated['month'];
 
-        // Fetch categories with their payments in a single query
-        $categories = Category::where(function ($query) use ($userId) {
-            $query->where('primary', 1)
-                ->orWhere('user_id', $userId);
-        })
-            ->with(['payments' => function ($query) use ($userId, $startDate, $endDate) {
-                $query->where('user_id', $userId)
-                    ->whereBetween('date', [$startDate, $endDate]);
-            }])
-            ->get()
-            ->map(function ($category) {
-                $category->total = $category->payments->sum('amount');
-                return $category;
-            });
+        $result = ($validated['view'] ?? null) === 'list'
+            ? $paymentService->getMonthlyPaymentsList($userId, $year, $month)
+            : $paymentService->getMonthlyPaymentsByCategory($userId, $year, $month);
 
-        // Calculate monthly total
-        $monthlyTotal = $categories->sum('total');
-
-        return response()->json([
-            'payments' => $categories,
-            'total' => $monthlyTotal
-        ]);
+        return response()->json($result);
     }
-
 
     /**
      * Store a newly created resource in storage.
@@ -66,14 +49,14 @@ class PaymentsController extends Controller
             'date' => 'required|date',
             'category_id' => 'required|exists:categories,id',
             'payment_method_id' => 'required|exists:payment_methods,id',
-            'note' => "nullable|string|max:200",
+            'note' => 'nullable|string|max:200',
         ]);
 
         $userID = $request->user()->id;
 
         $results = DB::transaction(function () use ($request, $userID) {
             $date = Carbon::parse($request->date)->format('Y-m-d');
-            //Create Payment
+            // Create Payment
             $payment = Payment::create([
                 'name' => Str::squish($request->name),
                 'amount' => $request->amount,
@@ -84,7 +67,7 @@ class PaymentsController extends Controller
                 'user_id' => $userID,
             ]);
 
-            //Create Payment Note If Exists
+            // Create Payment Note If Exists
             $note = null;
             if ($request->filled('note')) {
                 $note = PaymentNote::create([
@@ -93,7 +76,7 @@ class PaymentsController extends Controller
                 ]);
             }
 
-            if (!$payment) {
+            if (! $payment) {
                 return response()->json(['message' => 'Payment not created'], 500);
             }
 
@@ -149,7 +132,7 @@ class PaymentsController extends Controller
                 ]);
 
                 // Handle payment note
-                if (!empty($request->note)) {
+                if (! empty($request->note)) {
                     $payment->payment_note()->updateOrCreate(
                         ['payment_id' => $payment->id],
                         ['note' => $request->note]
@@ -162,16 +145,15 @@ class PaymentsController extends Controller
 
             return response()->json([
                 'message' => 'Payment updated successfully',
-                'data' => $payment
+                'data' => $payment,
             ], 200);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'message' => 'Failed to update payment',
-                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred'
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
             ], 500);
         }
     }
-
 
     /**
      * Remove the specified resource from storage.
@@ -180,7 +162,7 @@ class PaymentsController extends Controller
     {
         $payment = Payment::findOrFail($id);
 
-        if (!$this->isPaymentBelongsToUser($id, Auth::user()->id)) {
+        if (! $this->isPaymentBelongsToUser($id, Auth::user()->id)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -191,10 +173,11 @@ class PaymentsController extends Controller
             }
 
             $payment->delete();
+
             return $payment;
         });
 
-        if (!$results) {
+        if (! $results) {
             return response()->json(['message' => 'Payment not deleted'], 500);
         }
 
@@ -218,8 +201,8 @@ class PaymentsController extends Controller
         $payments = Payment::where('user_id', $userId)
             ->where('name', 'like', "%{$query}%")
             ->when($from && $to, fn($q) => $q->whereBetween('date', [$from, $to]))
-            ->when($from && !$to, fn($q) => $q->where('date', '>=', $from))
-            ->when(!$from && $to, fn($q) => $q->where('date', '<=', $to))
+            ->when($from && ! $to, fn($q) => $q->where('date', '>=', $from))
+            ->when(! $from && $to, fn($q) => $q->where('date', '<=', $to))
             ->orderBy('date', 'desc')
             ->limit(30)
             ->get();
