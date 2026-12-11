@@ -38,6 +38,7 @@ class PaymentService
     public function getMonthlyPaymentsList(int $userId, int $year, int $month): array
     {
         $payments = $this->scopeToUserMonth(Payment::query(), $userId, $year, $month)
+            ->with('category')
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->get();
