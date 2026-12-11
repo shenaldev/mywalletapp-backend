@@ -106,13 +106,14 @@ class PaymentsController extends Controller
     /**
      * Display the specified payment.
      */
-    public function show(Request $request, $id)
+    public function show(Request $request, string $id)
     {
         $payment = Payment::where('id', '=', $id)
+            ->with(['category', 'payment_method', 'payment_note'])
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
 
-        return response()->json(new SinglePaymentResource($payment));
+        return response()->json($payment);
     }
 
     /**
