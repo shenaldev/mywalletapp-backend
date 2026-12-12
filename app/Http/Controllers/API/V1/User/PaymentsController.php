@@ -3,17 +3,17 @@
 namespace App\Http\Controllers\API\V1\User;
 
 use App\Actions\Payment\CreatePaymentAction;
+use App\Actions\Payment\DeletePaymentAction;
+use App\Actions\Payment\UpdatePaymentAction;
 use App\Data\PaymentData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePaymentRequest;
+use App\Http\Requests\UpdatePaymentRequest;
 use App\Models\Payment;
 use App\Services\PaymentService;
-use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class PaymentsController extends Controller
@@ -78,83 +78,51 @@ class PaymentsController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdatePaymentRequest $request, string $id, UpdatePaymentAction $action): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|min:3|max:200',
-            'amount' => 'required|numeric|min:0',
-            'date' => 'required|date',
-            'category_id' => 'required|exists:categories,id',
-            'payment_method_id' => 'required|exists:payment_methods,id',
-            'note' => 'nullable|string|max:200',
-        ]);
-
         $payment = Payment::findOrFail($id);
 
-        // Authorization check
-        if ($payment->user_id !== Auth::id()) {
+        if ($payment->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         try {
-            DB::transaction(function () use ($request, $payment) {
-                // Update payment
-                $payment->update([
-                    'name' => $request->name,
-                    'amount' => $request->amount,
-                    'date' => Carbon::parse($request->date)->format('Y-m-d'),
-                    'category_id' => $request->category_id,
-                    'payment_method_id' => $request->payment_method_id,
-                ]);
-
-                // Handle payment note
-                if (! empty($request->note)) {
-                    $payment->payment_note()->updateOrCreate(
-                        ['payment_id' => $payment->id],
-                        ['note' => $request->note]
-                    );
-                } else {
-                    // Delete note if it exists and note is empty
-                    $payment->payment_note()->delete();
-                }
-            });
-
-            return response()->json([
-                'message' => 'Payment updated successfully',
-                'data' => $payment,
-            ], 200);
+            $payment = $action->handle($payment, PaymentData::from($request->validated()));
         } catch (Exception $e) {
+            Log::error('Failed to update payment', ['exception' => $e]);
+
             return response()->json([
                 'message' => 'Failed to update payment',
                 'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
             ], 500);
         }
+
+        return response()->json([
+            'message' => 'Payment updated successfully',
+            'data' => $payment,
+        ], 200);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id, DeletePaymentAction $action): JsonResponse
     {
         $payment = Payment::findOrFail($id);
 
-        if (! $this->isPaymentBelongsToUser($id, Auth::user()->id)) {
+        if ($payment->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $paymentNote = $payment->paymentNote;
-        $results = DB::transaction(function () use ($payment, $paymentNote) {
-            if ($paymentNote) {
-                $paymentNote->delete();
-            }
+        try {
+            $action->handle($payment);
+        } catch (Exception $e) {
+            Log::error('Failed to delete payment', ['exception' => $e]);
 
-            $payment->delete();
-
-            return $payment;
-        });
-
-        if (! $results) {
-            return response()->json(['message' => 'Payment not deleted'], 500);
+            return response()->json([
+                'message' => 'Payment not deleted',
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
+            ], 500);
         }
 
         return response()->json(['message' => 'Payment deleted'], 200);
@@ -176,21 +144,13 @@ class PaymentsController extends Controller
 
         $payments = Payment::where('user_id', $userId)
             ->where('name', 'like', "%{$query}%")
-            ->when($from && $to, fn ($q) => $q->whereBetween('date', [$from, $to]))
-            ->when($from && ! $to, fn ($q) => $q->where('date', '>=', $from))
-            ->when(! $from && $to, fn ($q) => $q->where('date', '<=', $to))
+            ->when($from && $to, fn($q) => $q->whereBetween('date', [$from, $to]))
+            ->when($from && ! $to, fn($q) => $q->where('date', '>=', $from))
+            ->when(! $from && $to, fn($q) => $q->where('date', '<=', $to))
             ->orderBy('date', 'desc')
             ->limit(30)
             ->get();
 
         return response()->json($payments);
-    }
-
-    /**
-     * Check if payment belongs to user
-     */
-    private function isPaymentBelongsToUser($id, $userID)
-    {
-        return Payment::where('id', $id)->where('user_id', $userID)->exists();
     }
 }
