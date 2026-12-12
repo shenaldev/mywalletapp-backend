@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\API\V1\User;
 
+use App\Actions\Payment\CreatePaymentAction;
+use App\Data\PaymentData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Payment;
-use App\Models\PaymentNote;
 use App\Services\PaymentService;
 use Carbon\Carbon;
 use Exception;
@@ -12,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class PaymentsController extends Controller
 {
@@ -41,49 +43,23 @@ class PaymentsController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePaymentRequest $request, CreatePaymentAction $createPayment): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|min:3|max:200',
-            'amount' => 'required|numeric',
-            'date' => 'required|date',
-            'category_id' => 'required|exists:categories,id',
-            'payment_method_id' => 'required|exists:payment_methods,id',
-            'note' => 'nullable|string|max:200',
-        ]);
+        try {
+            $payment = $createPayment->handle($request->user(), PaymentData::from($request->validated()));
+        } catch (Exception $e) {
+            Log::error('Failed to create payment', ['exception' => $e]);
 
-        $userID = $request->user()->id;
+            return response()->json([
+                'message' => 'Failed to create payment',
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
+            ], 500);
+        }
 
-        $results = DB::transaction(function () use ($request, $userID) {
-            $date = Carbon::parse($request->date)->format('Y-m-d');
-            // Create Payment
-            $payment = Payment::create([
-                'name' => Str::squish($request->name),
-                'amount' => $request->amount,
-                'date' => $date,
-                'currency' => $request->user()->profile->default_currency,
-                'category_id' => $request->category_id,
-                'payment_method_id' => $request->payment_method_id,
-                'user_id' => $userID,
-            ]);
-
-            // Create Payment Note If Exists
-            $note = null;
-            if ($request->filled('note')) {
-                $note = PaymentNote::create([
-                    'note' => $request->note,
-                    'payment_id' => $payment->id,
-                ]);
-            }
-
-            if (! $payment) {
-                return response()->json(['message' => 'Payment not created'], 500);
-            }
-
-            return ['payment' => $payment, 'note' => $note];
-        });
-
-        return response()->json($results, 201);
+        return response()->json([
+            'payment' => $payment,
+            'note' => $payment->payment_note()->first(),
+        ], 201);
     }
 
     /**
@@ -200,9 +176,9 @@ class PaymentsController extends Controller
 
         $payments = Payment::where('user_id', $userId)
             ->where('name', 'like', "%{$query}%")
-            ->when($from && $to, fn($q) => $q->whereBetween('date', [$from, $to]))
-            ->when($from && ! $to, fn($q) => $q->where('date', '>=', $from))
-            ->when(! $from && $to, fn($q) => $q->where('date', '<=', $to))
+            ->when($from && $to, fn ($q) => $q->whereBetween('date', [$from, $to]))
+            ->when($from && ! $to, fn ($q) => $q->where('date', '>=', $from))
+            ->when(! $from && $to, fn ($q) => $q->where('date', '<=', $to))
             ->orderBy('date', 'desc')
             ->limit(30)
             ->get();
