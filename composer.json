@@ -20,6 +20,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^3.0",
         "laravel/boost": "^2.11",
         "laravel/pint": "^1.32",
         "mockery/mockery": "^1.6.12",
@@ -57,8 +58,13 @@
         "lint:check": [
             "pint --parallel --test"
         ],
+        "types:check": [
+            "phpstan analyse"
+        ],
         "test": [
             "@php artisan config:clear --ansi",
+            "@lint:check",
+            "@types:check",
             "@php artisan test"
         ],
         "post-autoload-dump": [
