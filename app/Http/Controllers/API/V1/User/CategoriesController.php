@@ -14,6 +14,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class CategoriesController extends Controller
@@ -56,7 +57,7 @@ class CategoriesController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category, UpdateCategoryAction $action): JsonResponse
     {
-        $this->authorize('update', $category);
+        Gate::authorize('update', $category);
 
         try {
             $category = $action->handle($category, CategoryData::from($request->validated()));
@@ -77,7 +78,7 @@ class CategoriesController extends Controller
      */
     public function destroy(Category $category, DeleteCategoryAction $action): JsonResponse
     {
-        $this->authorize('delete', $category);
+        Gate::authorize('delete', $category);
 
         try {
             $action->handle($category);

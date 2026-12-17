@@ -14,6 +14,7 @@ use App\Services\PaymentService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class PaymentsController extends Controller
@@ -67,7 +68,7 @@ class PaymentsController extends Controller
      */
     public function show(Payment $payment): JsonResponse
     {
-        $this->authorize('view', $payment);
+        Gate::authorize('view', $payment);
 
         return response()->json($payment->load(['category', 'payment_method', 'payment_note']));
     }
@@ -77,7 +78,7 @@ class PaymentsController extends Controller
      */
     public function update(UpdatePaymentRequest $request, Payment $payment, UpdatePaymentAction $action): JsonResponse
     {
-        $this->authorize('update', $payment);
+        Gate::authorize('update', $payment);
 
         try {
             $payment = $action->handle($payment, PaymentData::from($request->validated()));
@@ -101,7 +102,7 @@ class PaymentsController extends Controller
      */
     public function destroy(Payment $payment, DeletePaymentAction $action): JsonResponse
     {
-        $this->authorize('delete', $payment);
+        Gate::authorize('delete', $payment);
 
         try {
             $action->handle($payment);
