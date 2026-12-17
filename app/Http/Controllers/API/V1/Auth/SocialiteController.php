@@ -10,10 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Crypt;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 
 class SocialiteController extends Controller
 {
     protected $COOKIE_EXPIRE_TIME = 1 * (60 * 24 * 7);
+
     protected $AUTH_COOKIE_NAME = 'mywallet_token';
 
     public function authenticate(Request $request)
@@ -23,7 +25,7 @@ class SocialiteController extends Controller
         ]);
 
         try {
-            /** @var \Laravel\Socialite\Two\GoogleProvider $google */
+            /** @var GoogleProvider $google */
             $google = Socialite::driver('google');
 
             $user = $google->userFromToken($request->token);
@@ -46,7 +48,6 @@ class SocialiteController extends Controller
         }
     }
 
-
     private function FindOrCreate($oauthUser)
     {
         $userInDB = User::where('email', $oauthUser->email)
@@ -54,7 +55,7 @@ class SocialiteController extends Controller
             ->first();
 
         // If user not found, create new user
-        if (!$userInDB) {
+        if (! $userInDB) {
             $newUser = User::create([
                 'name' => $oauthUser->name,
                 'email' => $oauthUser->email,

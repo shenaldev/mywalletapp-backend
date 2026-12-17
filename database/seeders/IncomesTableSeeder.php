@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Income;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class IncomesTableSeeder extends Seeder

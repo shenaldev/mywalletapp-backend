@@ -17,43 +17,43 @@ class CategoriesTableSeeder extends Seeder
         Category::create([
             'name' => 'Dining',
             'slug' => Str::slug('Dining'),
-            'primary' => true
+            'primary' => true,
         ]);
 
         Category::create([
             'name' => 'Fuel',
             'slug' => Str::slug('Fuel'),
-            'primary' => true
+            'primary' => true,
         ]);
 
         Category::create([
             'name' => 'Transport',
             'slug' => Str::slug('Transport'),
-            'primary' => true
+            'primary' => true,
         ]);
 
         Category::create([
             'name' => 'Utilities',
             'slug' => Str::slug('Utilities'),
-            'primary' => true
+            'primary' => true,
         ]);
 
         Category::create([
             'name' => 'Groceries',
             'slug' => Str::slug('Groceries'),
-            'primary' => true
+            'primary' => true,
         ]);
 
         Category::create([
             'name' => 'Health',
             'slug' => Str::slug('Health'),
-            'primary' => true
+            'primary' => true,
         ]);
 
         Category::create([
             'name' => 'General',
             'slug' => Str::slug('General'),
-            'primary' => true
+            'primary' => true,
         ]);
     }
 }

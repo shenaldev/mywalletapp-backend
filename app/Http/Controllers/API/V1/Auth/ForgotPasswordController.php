@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Traits\UtilsTrait;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -17,11 +18,13 @@ use Illuminate\Validation\ValidationException;
 class ForgotPasswordController extends Controller
 {
     use UtilsTrait;
+
     private $TOKEN_EXPIRATION_MINUTES = 15;
 
     /**
      * Send Password Reset Token Email
-     * @param Requeset $request [users email]
+     *
+     * @param  Requeset  $request  [users email]
      */
     public function send_password_reset_email(Request $request)
     {
@@ -31,12 +34,13 @@ class ForgotPasswordController extends Controller
 
         $email = $request->email;
 
-        //Check Email Have An Account If Not Return Error
+        // Check Email Have An Account If Not Return Error
         $is_email_in_db = User::where('email', '=', $email)->first();
-        if (!$is_email_in_db) {
+        if (! $is_email_in_db) {
             throw ValidationException::withMessages([
-                'email' => 'Email address not found in our records.'
+                'email' => 'Email address not found in our records.',
             ]);
+
             return;
         }
 
@@ -62,6 +66,7 @@ class ForgotPasswordController extends Controller
 
         try {
             Mail::to($email)->send(new PasswordResetMail($generated_token));
+
             return response()->json(['message' => 'Success', 'error' => false], 200);
         } catch (Exception $error) {
             if (env('APP_DEBUG')) {
@@ -69,16 +74,18 @@ class ForgotPasswordController extends Controller
             }
 
             PasswordReset::where('email', '=', $email)->delete();
-            return response()->json(['message' => "Failed to send email", 'error' => true], 500);
+
+            return response()->json(['message' => 'Failed to send email', 'error' => true], 500);
         }
 
-        return response()->json(['message' => "Server Error", 'error' => true], 500);
+        return response()->json(['message' => 'Server Error', 'error' => true], 500);
     }
 
     /**
      * Verify Token That User Enters
-     * @param Request $request [email]
-     * @param $token
+     *
+     * @param  Request  $request  [email]
+     * @param  $token
      */
     public function verify_reset_token(Request $request)
     {
@@ -96,19 +103,21 @@ class ForgotPasswordController extends Controller
             $this->validate_reset_token($passwordResetRecord, $token);
         } catch (Exception $exception) {
             throw $exception;
+
             return;
         }
 
         return response()->json([
-            'message' => "success",
-            'error' => false
+            'message' => 'success',
+            'error' => false,
         ], 200);
     }
 
     /**
      * Reset the user's password
-     * @param Request $request [email, token, password]
-     * @return \Illuminate\Http\JsonResponse
+     *
+     * @param  Request  $request  [email, token, password]
+     * @return JsonResponse
      */
     public function reset_password(Request $request)
     {
@@ -125,6 +134,7 @@ class ForgotPasswordController extends Controller
             $this->validate_reset_token($passwordResetRecord, $request->token);
         } catch (Exception $exception) {
             throw $exception;
+
             return;
         }
 
@@ -136,22 +146,21 @@ class ForgotPasswordController extends Controller
         $passwordResetRecord->delete();
 
         return response()->json([
-            'message' => "Your password has been successfully reset.",
-            'error' => false
+            'message' => 'Your password has been successfully reset.',
+            'error' => false,
         ], 200);
     }
 
     /**
      * Validate the password reset token
-     * @param $passwordResetRecord
-     * @param $providedToken
+     *
      * @throws Exception
      */
     private function validate_reset_token($passwordResetRecord, $providedToken)
     {
         $currentTime = Carbon::now();
 
-        if (!$passwordResetRecord || !$passwordResetRecord->created_at) {
+        if (! $passwordResetRecord || ! $passwordResetRecord->created_at) {
             throw ValidationException::withMessages([
                 'token' => 'Invalid token. Please request a new token.',
             ]);
@@ -168,8 +177,8 @@ class ForgotPasswordController extends Controller
 
         // If Token Does Not Match
         if ($providedToken !== $passwordResetRecord->token) {
-            throw  ValidationException::withMessages([
-                'token' => 'Invalid reset token'
+            throw ValidationException::withMessages([
+                'token' => 'Invalid reset token',
             ]);
         }
     }

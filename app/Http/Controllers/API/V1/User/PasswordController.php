@@ -14,15 +14,16 @@ class PasswordController extends Controller
         $request->validate([
             'current_password' => 'required',
             'password' => 'required|min:8',
-            'password_confirmation' => 'required|same:password'
+            'password_confirmation' => 'required|same:password',
         ]);
 
         $user = $request->user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => ['Current password is incorrect']
+                'current_password' => ['Current password is incorrect'],
             ]);
+
             return;
         }
 

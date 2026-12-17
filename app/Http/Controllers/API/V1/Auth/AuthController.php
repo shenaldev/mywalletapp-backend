@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     protected $COOKIE_EXPIRE_TIME = 1 * (60 * 24 * 7);
+
     protected $AUTH_COOKIE_NAME = 'mywallet_token';
+
     /**
      * Login Function
      */
@@ -29,8 +31,8 @@ class AuthController extends Controller
             ->with('profile')
             ->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json(["message" => "The provided credentials do not match our records"], 401);
+        if (! $user || ! Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => 'The provided credentials do not match our records'], 401);
         }
 
         $token = $user->createToken('authToken')->plainTextToken;
@@ -47,7 +49,8 @@ class AuthController extends Controller
 
     /**
      * Register User Function
-     * @param Request $request user Data
+     *
+     * @param  Request  $request  user Data
      * @return $user $token
      */
     public function register(Request $request)
@@ -71,7 +74,7 @@ class AuthController extends Controller
                 'user_id' => $user->id,
             ]);
 
-            if (!$user) {
+            if (! $user) {
                 return response()->json(['error' => 'Registration Failed.'], 500);
             }
 
@@ -96,7 +99,6 @@ class AuthController extends Controller
 
     /**
      * Logout Function
-     * @param Request $request
      */
     public function logout(Request $request)
     {
@@ -115,7 +117,8 @@ class AuthController extends Controller
         if ($request->user()) {
             return response()->json(['token' => true], 200);
         }
-        return response()->json(["message" => "Unauthenticated.", "token" => false], 401);
+
+        return response()->json(['message' => 'Unauthenticated.', 'token' => false], 401);
     }
 
     /**
@@ -124,6 +127,7 @@ class AuthController extends Controller
     public function removeCookies()
     {
         $tokenCookie = Cookie::forget($this->AUTH_COOKIE_NAME);
+
         return response()->json(['success' => true], 200)->withCookie($tokenCookie);
     }
 }

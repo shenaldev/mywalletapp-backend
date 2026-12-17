@@ -11,12 +11,11 @@ trait ImageUploadTrait
     /**
      * Check if the given file is a valid image file.
      *
-     * @param mixed $file
-     * @return bool
+     * @param  mixed  $file
      */
     public function isValidImageFile($file): bool
     {
-        if (!$file instanceof UploadedFile) {
+        if (! $file instanceof UploadedFile) {
             return false;
         }
 
@@ -26,11 +25,7 @@ trait ImageUploadTrait
     /**
      * Upload an image file.
      *
-     * @param UploadedFile $file
-     * @param string $folder
-     * @param string $disk
-     * @param string|null $filename
-     * @return string
+     * @param  string|null  $filename
      */
     public function uploadImage(UploadedFile $file, string $folder = 'images', string $disk = 'public'): string
     {
@@ -41,7 +36,7 @@ trait ImageUploadTrait
 
         $path = $file->storeAs(
             $folder,
-            $filename . '.' . $extension,
+            $filename.'.'.$extension,
             $disk
         );
 
@@ -50,10 +45,6 @@ trait ImageUploadTrait
 
     /**
      * Delete an image file.
-     *
-     * @param string $path
-     * @param string $disk
-     * @return bool
      */
     public function deleteImage(string $path, string $disk = 'public'): bool
     {
@@ -66,15 +57,8 @@ trait ImageUploadTrait
 
     /**
      * Update an image file.
-     *
-     * @param UploadedFile $file
-     * @param string $oldPath
-     * @param string $folder
-     * @param string $disk
-     * @param string|null $filename
-     * @return string
      */
-    public function updateImage(UploadedFile $file, string $oldPath, string $folder = 'images', string $disk = 'public', string $filename = null): string
+    public function updateImage(UploadedFile $file, string $oldPath, string $folder = 'images', string $disk = 'public', ?string $filename = null): string
     {
         // Delete the old image
         $this->deleteImage($oldPath, $disk);

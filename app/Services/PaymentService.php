@@ -19,10 +19,10 @@ class PaymentService
     public function getMonthlyPaymentsByCategory(int $userId, int $year, int $month): array
     {
         $categories = Category::query()
-            ->where(fn(Builder $query) => $query->where('primary', 1)->orWhere('user_id', $userId))
-            ->with(['payments' => fn(HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)])
+            ->where(fn (Builder $query) => $query->where('primary', 1)->orWhere('user_id', $userId))
+            ->with(['payments' => fn (HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)])
             ->get()
-            ->each(fn(Category $category) => $category->total = $category->payments->sum('amount'));
+            ->each(fn (Category $category) => $category->total = $category->payments->sum('amount'));
 
         return [
             'payments' => $categories,

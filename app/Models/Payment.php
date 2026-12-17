@@ -10,7 +10,7 @@ class Payment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'amount', 'date', 'currency', 'category_id', 'payment_method_id', 'user_id'
+        'name', 'amount', 'date', 'currency', 'category_id', 'payment_method_id', 'user_id',
     ];
 
     public function user()

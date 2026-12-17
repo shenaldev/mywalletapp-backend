@@ -11,14 +11,14 @@ class Authenticate extends Middleware
 {
     /**
      * Override handle function and pass Bearer token from cookies to request header
-     * @param token Bearer token from cookies
      *
+     * @param token Bearer token from cookies
      */
     public function handle($request, Closure $next, ...$guards)
     {
-        $token = $request->cookie(config("app.auth.token_name"));
+        $token = $request->cookie(config('app.auth.token_name'));
 
-        if ($token != null && $token != "" && !empty($token)) {
+        if ($token != null && $token != '' && ! empty($token)) {
             $decToken = false;
             try {
                 $decToken = Crypt::decryptString($token);
@@ -27,7 +27,7 @@ class Authenticate extends Middleware
             }
 
             if ($decToken) {
-                $request->headers->set('Authorization', 'Bearer ' . $decToken);
+                $request->headers->set('Authorization', 'Bearer '.$decToken);
             }
         }
 

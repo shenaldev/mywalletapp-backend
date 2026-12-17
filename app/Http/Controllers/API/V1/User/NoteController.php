@@ -13,9 +13,8 @@ class NoteController extends Controller
 {
     /**
      * Get Payment Note
-     * @param $request
-     * @param $id = payment id
-     * 
+     *
+     * @param  $id  = payment id
      */
     public function get_payment_note(Request $request, $id)
     {
@@ -25,21 +24,21 @@ class NoteController extends Controller
             ->where('id', '=', $id)
             ->exists();
 
-        if (!$payment) {
+        if (! $payment) {
             return response()->json([
-                'message' => 'Unauthorized resource'
+                'message' => 'Unauthorized resource',
             ], 403);
         }
 
         $note = PaymentNote::where('payment_id', '=', $id)->first();
+
         return response()->json($note);
     }
 
     /**
      * Get Income Note
-     * @param $request
-     * @param $id = income id
-     * 
+     *
+     * @param  $id  = income id
      */
     public function get_income_note(Request $request, $id)
     {
@@ -49,13 +48,14 @@ class NoteController extends Controller
             ->where('id', '=', $id)
             ->exists();
 
-        if (!$income) {
+        if (! $income) {
             return response()->json([
-                'message' => 'Unauthorized resource'
+                'message' => 'Unauthorized resource',
             ], 403);
         }
 
         $note = IncomeNote::where('income_id', '=', $id)->first();
+
         return response()->json($note);
     }
 }

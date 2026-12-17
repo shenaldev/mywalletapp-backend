@@ -23,7 +23,7 @@ class SinglePaymentResource extends JsonResource
             'category' => $this->category->name,
             'slug' => $this->category->slug,
             'payment_method' => $this->payment_method->name,
-            'payment_note' => $this->payment_note?->note
+            'payment_note' => $this->payment_note?->note,
         ];
     }
 }

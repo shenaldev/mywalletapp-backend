@@ -53,19 +53,18 @@ class ReportsController extends Controller
             ->get();
         $totalIncomeByMonth = $this->mapMonth($totalIncomeByMonth);
 
-
         return response()->json([
             'payment_by_category' => $paymentTotalByCategory,
             'payment_by_month' => $paymentTotalByMonth,
             'total_payment' => $totalPayments,
             'total_income' => $totalIncome,
-            'income_by_month' => $totalIncomeByMonth
+            'income_by_month' => $totalIncomeByMonth,
         ]);
     }
 
-
     /**
      * Map total values of categories with user categories
+     *
      * @param [type] $userID
      * @param [type] $totals
      * @return void
@@ -81,7 +80,7 @@ class ReportsController extends Controller
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'icon' => $category->icon,
-                'total' => '0.00'
+                'total' => '0.00',
             ];
 
             foreach ($totals as $total) {
@@ -101,7 +100,7 @@ class ReportsController extends Controller
         for ($i = 1; $i <= 12; $i++) {
             $month = [
                 'month' => $i,
-                'total' => '0.00'
+                'total' => '0.00',
             ];
             foreach ($data as $item) {
                 if ($item->month == $i) {
@@ -110,6 +109,7 @@ class ReportsController extends Controller
             }
             array_push($newData, $month);
         }
+
         return $newData;
     }
 }

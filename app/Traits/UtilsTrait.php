@@ -6,7 +6,8 @@ trait UtilsTrait
 {
     /**
      * Generate Random String Token From A Set Of Chars
-     * @param $length Length of retun string token
+     *
+     * @param  $length  Length of retun string token
      */
     public function generateStringToken($length = 6)
     {
@@ -15,6 +16,7 @@ trait UtilsTrait
         $string = str_repeat($string_set, ceil($length / $string_length));
         $shuffled_string = str_shuffle($string);
         $random_string = substr($shuffled_string, 1, $length);
+
         return $random_string;
     }
 }

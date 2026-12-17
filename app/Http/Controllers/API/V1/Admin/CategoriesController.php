@@ -15,6 +15,7 @@ class CategoriesController extends Controller
     public function index()
     {
         $categories = Category::paginate(15);
+
         return response()->json($categories, 200);
     }
 
@@ -26,7 +27,7 @@ class CategoriesController extends Controller
         $request->validate([
             'name' => 'required|string|max:200|unique:categories',
             'icon' => 'nullable|string|max:200',
-            'primary' => 'nullable|boolean'
+            'primary' => 'nullable|boolean',
         ]);
 
         $slug = Str::slug($request->name);
@@ -40,7 +41,7 @@ class CategoriesController extends Controller
             'name' => $request->name,
             'slug' => $slug,
             'icon' => $request->icon ? $request->icon : null,
-            'primary' => $request->primary ? $request->primary : false
+            'primary' => $request->primary ? $request->primary : false,
         ]);
 
         return response()->json($category, 201);
@@ -54,10 +55,10 @@ class CategoriesController extends Controller
         $request->validate([
             'name' => 'required|string|max:200',
             'icon' => 'nullable|string|max:200',
-            'primary' => 'nullable|boolean'
+            'primary' => 'nullable|boolean',
         ]);
 
-        if (!Category::find($id)) {
+        if (! Category::find($id)) {
             return response()->json(['message' => 'Category not found'], 404);
         }
 
@@ -82,7 +83,7 @@ class CategoriesController extends Controller
      */
     public function destroy(string $id)
     {
-        if (!Category::find($id)) {
+        if (! Category::find($id)) {
             return response()->json(['message' => 'Category not found'], 404);
         }
 
@@ -92,6 +93,7 @@ class CategoriesController extends Controller
         }
 
         Category::destroy($id);
+
         return response()->json(['message' => 'Category deleted'], 200);
     }
 }
