@@ -7,16 +7,15 @@ use App\Models\Income;
 use App\Models\IncomeNote;
 use App\Models\Payment;
 use App\Models\PaymentNote;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class NoteController extends Controller
 {
     /**
      * Get Payment Note
-     *
-     * @param  $id  = payment id
      */
-    public function get_payment_note(Request $request, $id)
+    public function get_payment_note(Request $request, string $id): JsonResponse
     {
         $userId = $request->user()->id;
 
@@ -37,10 +36,8 @@ class NoteController extends Controller
 
     /**
      * Get Income Note
-     *
-     * @param  $id  = income id
      */
-    public function get_income_note(Request $request, $id)
+    public function get_income_note(Request $request, string $id): JsonResponse
     {
         $userId = $request->user()->id;
 

@@ -40,7 +40,13 @@ class UpdateCategoryRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->isEmpty() && Category::slugExistsForUser($this->string('name'), $this->user()->id, $this->route('category')->id)) {
+                $category = $this->route('category');
+
+                if (! $category instanceof Category || $validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                if (Category::slugExistsForUser($this->string('name')->value(), $this->user()->id, $category->id)) {
                     $validator->errors()->add('name', 'Category already exist');
                 }
             },

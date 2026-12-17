@@ -19,14 +19,12 @@ class ForgotPasswordController extends Controller
 {
     use UtilsTrait;
 
-    private $TOKEN_EXPIRATION_MINUTES = 15;
+    private int $TOKEN_EXPIRATION_MINUTES = 15;
 
     /**
      * Send Password Reset Token Email
-     *
-     * @param  Requeset  $request  [users email]
      */
-    public function send_password_reset_email(Request $request)
+    public function send_password_reset_email(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'required|email',
@@ -40,8 +38,6 @@ class ForgotPasswordController extends Controller
             throw ValidationException::withMessages([
                 'email' => 'Email address not found in our records.',
             ]);
-
-            return;
         }
 
         $generated_token = $this->generateStringToken(16);
@@ -69,7 +65,7 @@ class ForgotPasswordController extends Controller
 
             return response()->json(['message' => 'Success', 'error' => false], 200);
         } catch (Exception $error) {
-            if (env('APP_DEBUG')) {
+            if (config('app.debug')) {
                 return response()->json(['message' => $error->getMessage(), 'error' => true], 500);
             }
 
@@ -77,35 +73,22 @@ class ForgotPasswordController extends Controller
 
             return response()->json(['message' => 'Failed to send email', 'error' => true], 500);
         }
-
-        return response()->json(['message' => 'Server Error', 'error' => true], 500);
     }
 
     /**
      * Verify Token That User Enters
-     *
-     * @param  Request  $request  [email]
-     * @param  $token
      */
-    public function verify_reset_token(Request $request)
+    public function verify_reset_token(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'required|email',
             'token' => 'required',
         ]);
 
-        $email = $request->email;
-        $token = $request->token;
-        $passwordResetRecord = PasswordReset::where('email', '=', $email)
+        $passwordResetRecord = PasswordReset::where('email', '=', $request->email)
             ->first();
 
-        try {
-            $this->validate_reset_token($passwordResetRecord, $token);
-        } catch (Exception $exception) {
-            throw $exception;
-
-            return;
-        }
+        $this->validate_reset_token($passwordResetRecord, $request->string('token')->value());
 
         return response()->json([
             'message' => 'success',
@@ -115,11 +98,8 @@ class ForgotPasswordController extends Controller
 
     /**
      * Reset the user's password
-     *
-     * @param  Request  $request  [email, token, password]
-     * @return JsonResponse
      */
-    public function reset_password(Request $request)
+    public function reset_password(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'required|email',
@@ -130,13 +110,7 @@ class ForgotPasswordController extends Controller
         $userEmail = $request->email;
         $passwordResetRecord = PasswordReset::where('email', '=', $userEmail)->first();
 
-        try {
-            $this->validate_reset_token($passwordResetRecord, $request->token);
-        } catch (Exception $exception) {
-            throw $exception;
-
-            return;
-        }
+        $this->validate_reset_token($passwordResetRecord, $request->string('token')->value());
 
         // If all validation passes, reset the password
         $user = User::where('email', '=', $userEmail)->first();
@@ -154,9 +128,11 @@ class ForgotPasswordController extends Controller
     /**
      * Validate the password reset token
      *
-     * @throws Exception
+     * @phpstan-assert PasswordReset $passwordResetRecord
+     *
+     * @throws ValidationException
      */
-    private function validate_reset_token($passwordResetRecord, $providedToken)
+    private function validate_reset_token(?PasswordReset $passwordResetRecord, string $providedToken): void
     {
         $currentTime = Carbon::now();
 

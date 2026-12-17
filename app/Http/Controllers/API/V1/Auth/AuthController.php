@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\V1\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserProfile;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Crypt;
@@ -13,14 +14,15 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    protected $COOKIE_EXPIRE_TIME = 1 * (60 * 24 * 7);
+    protected int $COOKIE_EXPIRE_TIME = 1 * (60 * 24 * 7);
 
-    protected $AUTH_COOKIE_NAME = 'mywallet_token';
+    /** @var non-empty-string */
+    protected string $AUTH_COOKIE_NAME = 'mywallet_token';
 
     /**
      * Login Function
      */
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'email|required',
@@ -49,11 +51,8 @@ class AuthController extends Controller
 
     /**
      * Register User Function
-     *
-     * @param  Request  $request  user Data
-     * @return $user $token
      */
-    public function register(Request $request)
+    public function register(Request $request): JsonResponse
     {
         $request->validate([
             'name' => 'required|string|min:3|max:200',
@@ -61,8 +60,7 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        /** @var User $result */
-        $result = DB::transaction(function () use ($request) {
+        $user = DB::transaction(function () use ($request): User {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
@@ -74,33 +72,27 @@ class AuthController extends Controller
                 'user_id' => $user->id,
             ]);
 
-            if (! $user) {
-                return response()->json(['error' => 'Registration Failed.'], 500);
-            }
-
             return $user;
         });
 
-        $user = User::with('profile')->find($result->id);
+        $user->load('profile');
 
-        if ($user) {
-            $token = $user->createToken('authToken')->plainTextToken;
-            $encToken = Crypt::encryptString($token);
-            $response = [
-                'user' => $user,
-                'token' => $encToken,
-            ];
+        $token = $user->createToken('authToken')->plainTextToken;
+        $encToken = Crypt::encryptString($token);
+        $response = [
+            'user' => $user,
+            'token' => $encToken,
+        ];
 
-            $cookie = cookie($this->AUTH_COOKIE_NAME, $encToken, $this->COOKIE_EXPIRE_TIME);
+        $cookie = cookie($this->AUTH_COOKIE_NAME, $encToken, $this->COOKIE_EXPIRE_TIME);
 
-            return response()->json($response, 201)->withCookie($cookie);
-        }
+        return response()->json($response, 201)->withCookie($cookie);
     }
 
     /**
      * Logout Function
      */
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         $request->user()->tokens()->delete();
         $cookie = Cookie::forget($this->AUTH_COOKIE_NAME);
@@ -112,7 +104,7 @@ class AuthController extends Controller
     /**
      * Check Token Is Expired
      */
-    public function checkToken(Request $request)
+    public function checkToken(Request $request): JsonResponse
     {
         if ($request->user()) {
             return response()->json(['token' => true], 200);
@@ -124,7 +116,7 @@ class AuthController extends Controller
     /**
      * Remove Cookies From Browser When User Token Has Expired
      */
-    public function removeCookies()
+    public function removeCookies(): JsonResponse
     {
         $tokenCookie = Cookie::forget($this->AUTH_COOKIE_NAME);
 

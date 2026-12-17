@@ -7,22 +7,24 @@ use App\Mail\EmailVerificationMail;
 use App\Models\EmailVerification;
 use App\Models\User;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
 class EmailVerificationController extends Controller
 {
-    private function generateCode()
+    /**
+     * Generate a six digit verification code, matching the char(6) column.
+     */
+    private function generateCode(): string
     {
-        $six_digit_random_number = random_int(100000, 999999);
-
-        return $six_digit_random_number;
+        return (string) random_int(100000, 999999);
     }
 
     /**
      * Send Verification Email Code
      */
-    public function send(Request $request)
+    public function send(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'email|required|string',
@@ -55,7 +57,7 @@ class EmailVerificationController extends Controller
     /**
      * Validate user input code with database code
      */
-    public function verify(Request $request)
+    public function verify(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'required|email|string',

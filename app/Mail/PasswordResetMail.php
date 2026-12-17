@@ -17,7 +17,7 @@ class PasswordResetMail extends Mailable implements ShouldQueue
     /**
      * Create a new message instance.
      */
-    public function __construct(private $token)
+    public function __construct(private string $token)
     {
         //
     }
@@ -28,7 +28,7 @@ class PasswordResetMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: env('APP_NAME').' Password Reset Mail',
+            subject: config('app.name').' Password Reset Mail',
         );
     }
 

@@ -5,6 +5,7 @@ namespace App\Traits;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 trait ImageUploadTrait
 {
@@ -23,11 +24,11 @@ trait ImageUploadTrait
     }
 
     /**
-     * Upload an image file.
+     * Upload an image file, using a random name when no filename is given.
      *
-     * @param  string|null  $filename
+     * @throws RuntimeException
      */
-    public function uploadImage(UploadedFile $file, string $folder = 'images', string $disk = 'public'): string
+    public function uploadImage(UploadedFile $file, string $folder = 'images', string $disk = 'public', ?string $filename = null): string
     {
         $filename = $filename ?? Str::random(40);
         $filename = Str::replace(' ', '-', $filename);
@@ -39,6 +40,10 @@ trait ImageUploadTrait
             $filename.'.'.$extension,
             $disk
         );
+
+        if ($path === false) {
+            throw new RuntimeException('Failed to store the uploaded image.');
+        }
 
         return $path;
     }

@@ -17,7 +17,7 @@ class EmailVerificationMail extends Mailable implements ShouldQueue
     /**
      * Create a new message instance.
      */
-    public function __construct(private $code)
+    public function __construct(private string $code)
     {
         //
     }

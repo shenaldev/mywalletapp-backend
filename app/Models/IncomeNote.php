@@ -2,18 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IncomeNote extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'note', 'income_id',
     ];
 
-    public function incomes()
+    /**
+     * @return BelongsTo<Income, $this>
+     */
+    public function incomes(): BelongsTo
     {
         return $this->belongsTo(Income::class);
     }

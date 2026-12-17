@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Income;
 use App\Models\Payment;
 use App\Traits\UserCategoryTrait;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use stdClass;
 
 class ReportsController extends Controller
 {
     use UserCategoryTrait;
 
-    public function index(Request $request, $year)
+    public function index(Request $request, string $year): JsonResponse
     {
-        if ($year == null || $year == '') {
+        if ($year === '') {
             return response()->json(['message' => 'Invaild year'], 400);
         }
 
@@ -26,6 +29,7 @@ class ReportsController extends Controller
             ->selectRaw('sum(amount) as total, category_id')
             ->groupBy('category_id')
             ->orderBy('category_id')
+            ->toBase()
             ->get();
         $paymentTotalByCategory = $this->mapTotalByCategory($userID, $paymentTotalByCategory);
 
@@ -34,6 +38,7 @@ class ReportsController extends Controller
             ->selectRaw('sum(amount) as total, month(date) as month')
             ->groupBy('month')
             ->orderBy('month')
+            ->toBase()
             ->get();
         $paymentTotalByMonth = $this->mapMonth($paymentTotalByMonth);
 
@@ -50,6 +55,7 @@ class ReportsController extends Controller
             ->selectRaw('sum(amount) as total, month(date) as month')
             ->groupBy('month')
             ->orderBy('month')
+            ->toBase()
             ->get();
         $totalIncomeByMonth = $this->mapMonth($totalIncomeByMonth);
 
@@ -65,11 +71,10 @@ class ReportsController extends Controller
     /**
      * Map total values of categories with user categories
      *
-     * @param [type] $userID
-     * @param [type] $totals
-     * @return void
+     * @param  Collection<int, stdClass>  $totals
+     * @return list<array{id: mixed, name: mixed, slug: mixed, icon: mixed, total: mixed}>
      */
-    private function mapTotalByCategory($userID, $totals)
+    private function mapTotalByCategory(int $userID, Collection $totals): array
     {
         $userCategories = $this->getUserCategories($userID);
         $mappedData = [];
@@ -94,7 +99,13 @@ class ReportsController extends Controller
         return $mappedData;
     }
 
-    private function mapMonth($data)
+    /**
+     * Fill in every month of the year with its total, defaulting to zero.
+     *
+     * @param  Collection<int, stdClass>  $data
+     * @return list<array{month: int, total: mixed}>
+     */
+    private function mapMonth(Collection $data): array
     {
         $newData = [];
         for ($i = 1; $i <= 12; $i++) {

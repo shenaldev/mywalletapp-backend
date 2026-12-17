@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\API\V1\User;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class PasswordController extends Controller
 {
-    public function update_password(Request $request)
+    public function update_password(Request $request): JsonResponse
     {
         $request->validate([
             'current_password' => 'required',
@@ -23,8 +24,6 @@ class PasswordController extends Controller
             throw ValidationException::withMessages([
                 'current_password' => ['Current password is incorrect'],
             ]);
-
-            return;
         }
 
         $user->password = Hash::make($request->password);

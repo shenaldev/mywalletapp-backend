@@ -121,7 +121,7 @@ class PaymentsController extends Controller
     /**
      * Search Payment
      */
-    public function search(Request $request)
+    public function search(Request $request): JsonResponse
     {
         $request->validate([
             'query' => 'required|string|min:1|max:255',

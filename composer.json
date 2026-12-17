@@ -10,7 +10,6 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "laravel/fortify": "^1.45",
         "laravel/framework": "^13.46",
         "laravel/sanctum": "^4.5",
         "laravel/socialite": "^5.33",

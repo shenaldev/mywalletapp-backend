@@ -2,18 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentNote extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'note', 'payment_id',
     ];
 
-    public function payment()
+    /**
+     * @return BelongsTo<Payment, $this>
+     */
+    public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
     }
