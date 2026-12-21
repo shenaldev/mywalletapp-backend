@@ -29,7 +29,7 @@ class UpdatePaymentRequest extends FormRequest
             'date' => 'required|date',
             'category_id' => 'required|exists:categories,id',
             'payment_method_id' => 'required|exists:payment_methods,id',
-            'note' => 'nullable|string|max:200',
+            'note' => 'nullable|string|max:240',
         ];
     }
 

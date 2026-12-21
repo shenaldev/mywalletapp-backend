@@ -24,9 +24,9 @@ class StoreIncomeRequest extends FormRequest
     {
         return [
             'source' => 'required|string|min:3|max:200',
-            'amount' => 'required|numeric',
+            'amount' => 'required|numeric|min:0',
             'date' => 'required|date',
-            'note' => 'nullable|string|max:500',
+            'note' => 'nullable|string|max:240',
         ];
     }
 }
