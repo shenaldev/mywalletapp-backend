@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\User;
+use App\Models\UserProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /*
@@ -44,7 +47,15 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Create a user with a profile in the given currency and authenticate as them through Sanctum.
+ */
+function actAsUser(string $currency = 'USD'): User
 {
-    // ..
+    $user = User::factory()->create();
+    UserProfile::create(['user_id' => $user->id, 'default_currency' => $currency]);
+
+    Sanctum::actingAs($user);
+
+    return $user;
 }

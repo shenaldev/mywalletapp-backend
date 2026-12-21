@@ -33,7 +33,7 @@ class IncomesController extends Controller
 
         $incomes = Income::query()
             ->where('user_id', $request->user()->id)
-            ->whereBetween('date', [$startDate, $startDate->endOfMonth()])
+            ->whereBetween('date', [$startDate->toDateString(), $startDate->endOfMonth()->toDateString()])
             ->orderBy('date')
             ->get();
 
@@ -132,9 +132,9 @@ class IncomesController extends Controller
 
         $incomes = Income::where('user_id', $userId)
             ->where('source', 'like', "%{$query}%")
-            ->when($from && $to, fn ($q) => $q->whereBetween('date', [$from, $to]))
-            ->when($from && ! $to, fn ($q) => $q->where('date', '>=', $from))
-            ->when(! $from && $to, fn ($q) => $q->where('date', '<=', $to))
+            ->when($from && $to, fn($q) => $q->whereBetween('date', [$from, $to]))
+            ->when($from && ! $to, fn($q) => $q->where('date', '>=', $from))
+            ->when(! $from && $to, fn($q) => $q->where('date', '<=', $to))
             ->orderBy('date', 'desc')
             ->limit(30)
             ->get();
