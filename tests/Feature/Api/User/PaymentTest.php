@@ -1,45 +1,10 @@
 <?php
 
-use App\Models\Category;
 use App\Models\Payment;
-use App\Models\PaymentMethod;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Illuminate\Support\Str;
 
 uses(LazilyRefreshDatabase::class);
-
-/**
- * Create a primary category, or a custom one when an owner is given.
- */
-function createPaymentCategory(string $name = 'Food', ?User $owner = null): Category
-{
-    return Category::create([
-        'name' => $name,
-        'slug' => str($name)->slug()->value(),
-        'primary' => $owner === null,
-        'user_id' => $owner?->id,
-    ]);
-}
-
-function createPaymentMethod(string $name = 'Cash'): PaymentMethod
-{
-    return PaymentMethod::forceCreate(['name' => $name, 'slug' => str($name)->slug()->value()]);
-}
-
-/**
- * Create a payment for the user, with a category and payment method unless given.
- *
- * @param  array<string, mixed>  $attributes
- */
-function createPayment(User $user, array $attributes = []): Payment
-{
-    return Payment::factory()->for($user)->create([
-        'category_id' => $attributes['category_id'] ?? createPaymentCategory('Category '.Str::random(8))->id,
-        'payment_method_id' => $attributes['payment_method_id'] ?? createPaymentMethod()->id,
-        ...$attributes,
-    ]);
-}
 
 describe('authentication', function () {
     it('returns 401 for every payment endpoint without a token', function (string $method, string $uri) {
