@@ -252,10 +252,11 @@ describe('store', function () {
         'name too short' => [['name' => 'ab'], 'name', 'The name field must be at least 3 characters.'],
         'name too long' => [['name' => str_repeat('a', 201)], 'name', 'The name field must not be greater than 200 characters.'],
         'amount not numeric' => [['amount' => 'lots'], 'amount', 'The amount field must be a number.'],
+        'amount negative' => [['amount' => -1], 'amount', 'The amount field must be at least 0.'],
         'date not a date' => [['date' => 'last-week'], 'date', 'The date field must be a valid date.'],
         'unknown category' => [['category_id' => 999], 'category_id', 'The selected category is invalid.'],
         'unknown payment method' => [['payment_method_id' => 999], 'payment_method_id', 'The selected payment method is invalid.'],
-        'note too long' => [['note' => str_repeat('a', 201)], 'note', 'The note field must not be greater than 200 characters.'],
+        'note too long' => [['note' => str_repeat('a', 241)], 'note', 'The note field must not be greater than 240 characters.'],
     ]);
 });
 

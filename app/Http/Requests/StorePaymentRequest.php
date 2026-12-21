@@ -25,11 +25,11 @@ class StorePaymentRequest extends FormRequest
     {
         return [
             'name' => 'required|string|min:3|max:200',
-            'amount' => 'required|numeric',
+            'amount' => 'required|numeric|min:0',
             'date' => 'required|date',
             'category_id' => 'required|exists:categories,id',
             'payment_method_id' => 'required|exists:payment_methods,id',
-            'note' => 'nullable|string|max:200',
+            'note' => 'nullable|string|max:240',
         ];
     }
 

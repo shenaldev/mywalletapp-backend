@@ -156,8 +156,9 @@ describe('store', function () {
         'source too short' => [['source' => 'ab'], 'source', 'The source field must be at least 3 characters.'],
         'source too long' => [['source' => str_repeat('a', 201)], 'source', 'The source field must not be greater than 200 characters.'],
         'amount not numeric' => [['amount' => 'lots'], 'amount', 'The amount field must be a number.'],
+        'amount negative' => [['amount' => -1], 'amount', 'The amount field must be at least 0.'],
         'date not a date' => [['date' => 'yesterday-ish'], 'date', 'The date field must be a valid date.'],
-        'note too long' => [['note' => str_repeat('a', 501)], 'note', 'The note field must not be greater than 500 characters.'],
+        'note too long' => [['note' => str_repeat('a', 241)], 'note', 'The note field must not be greater than 240 characters.'],
     ]);
 });
 
