@@ -6,28 +6,33 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserProfile;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Crypt;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
+use Laravel\Socialite\Two\User as GoogleUser;
 
 class SocialiteController extends Controller
 {
-    protected $COOKIE_EXPIRE_TIME = 1 * (60 * 24 * 7);
-    protected $AUTH_COOKIE_NAME = 'mywallet_token';
+    protected int $COOKIE_EXPIRE_TIME = 1 * (60 * 24 * 7);
 
-    public function authenticate(Request $request)
+    /** @var non-empty-string */
+    protected string $AUTH_COOKIE_NAME = 'mywallet_token';
+
+    public function authenticate(Request $request): JsonResponse
     {
         $request->validate([
             'token' => 'required|string',
         ]);
 
         try {
-            /** @var \Laravel\Socialite\Two\GoogleProvider $google */
+            /** @var GoogleProvider $google */
             $google = Socialite::driver('google');
 
-            $user = $google->userFromToken($request->token);
-            $user = $this->FindOrCreate($user);
+            $googleUser = $google->userFromToken($request->token);
+            $user = $this->FindOrCreate($googleUser);
 
             $token = $user->createToken('authToken')->plainTextToken;
             $encToken = Crypt::encryptString($token);
@@ -46,15 +51,14 @@ class SocialiteController extends Controller
         }
     }
 
-
-    private function FindOrCreate($oauthUser)
+    private function FindOrCreate(GoogleUser $oauthUser): User
     {
         $userInDB = User::where('email', $oauthUser->email)
-            ->with('userProfile')
+            ->with('profile')
             ->first();
 
         // If user not found, create new user
-        if (!$userInDB) {
+        if (! $userInDB) {
             $newUser = User::create([
                 'name' => $oauthUser->name,
                 'email' => $oauthUser->email,
@@ -66,7 +70,7 @@ class SocialiteController extends Controller
             ]);
 
             $newUser->markEmailAsVerified();
-            $newUser = $newUser->load('userProfile');
+            $newUser = $newUser->load('profile');
 
             return $newUser;
         }

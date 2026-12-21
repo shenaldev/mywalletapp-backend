@@ -5,18 +5,18 @@ namespace App\Traits;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 trait ImageUploadTrait
 {
     /**
      * Check if the given file is a valid image file.
      *
-     * @param mixed $file
-     * @return bool
+     * @param  mixed  $file
      */
     public function isValidImageFile($file): bool
     {
-        if (!$file instanceof UploadedFile) {
+        if (! $file instanceof UploadedFile) {
             return false;
         }
 
@@ -24,15 +24,11 @@ trait ImageUploadTrait
     }
 
     /**
-     * Upload an image file.
+     * Upload an image file, using a random name when no filename is given.
      *
-     * @param UploadedFile $file
-     * @param string $folder
-     * @param string $disk
-     * @param string|null $filename
-     * @return string
+     * @throws RuntimeException
      */
-    public function uploadImage(UploadedFile $file, string $folder = 'images', string $disk = 'public'): string
+    public function uploadImage(UploadedFile $file, string $folder = 'images', string $disk = 'public', ?string $filename = null): string
     {
         $filename = $filename ?? Str::random(40);
         $filename = Str::replace(' ', '-', $filename);
@@ -41,19 +37,19 @@ trait ImageUploadTrait
 
         $path = $file->storeAs(
             $folder,
-            $filename . '.' . $extension,
+            $filename.'.'.$extension,
             $disk
         );
+
+        if ($path === false) {
+            throw new RuntimeException('Failed to store the uploaded image.');
+        }
 
         return $path;
     }
 
     /**
      * Delete an image file.
-     *
-     * @param string $path
-     * @param string $disk
-     * @return bool
      */
     public function deleteImage(string $path, string $disk = 'public'): bool
     {
@@ -66,15 +62,8 @@ trait ImageUploadTrait
 
     /**
      * Update an image file.
-     *
-     * @param UploadedFile $file
-     * @param string $oldPath
-     * @param string $folder
-     * @param string $disk
-     * @param string|null $filename
-     * @return string
      */
-    public function updateImage(UploadedFile $file, string $oldPath, string $folder = 'images', string $disk = 'public', string $filename = null): string
+    public function updateImage(UploadedFile $file, string $oldPath, string $folder = 'images', string $disk = 'public', ?string $filename = null): string
     {
         // Delete the old image
         $this->deleteImage($oldPath, $disk);

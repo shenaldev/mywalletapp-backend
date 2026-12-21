@@ -2,127 +2,95 @@
 
 namespace App\Http\Controllers\API\V1\User;
 
+use App\Actions\Category\CreateCategoryAction;
+use App\Actions\Category\DeleteCategoryAction;
+use App\Actions\Category\UpdateCategoryAction;
+use App\Data\CategoryData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
-use App\Models\Payment;
+use Exception;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class CategoriesController extends Controller
 {
     /**
-     * Display a listing of categories for user
+     * Display the primary categories and the user's own categories.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        $primaryCategories = Category::where('primary', true)->get();
-        $customCategories = Category::where('user_id', $request->user()->id)->get();
+        $categories = Category::query()
+            ->where(fn (Builder $query) => $query->where('primary', true)->orWhere('user_id', $request->user()->id))
+            ->orderByDesc('primary')
+            ->orderBy('id')
+            ->get();
 
-        $mergeCategories = $primaryCategories->merge($customCategories);
-
-        return response()->json($mergeCategories, 200);
+        return response()->json($categories, 200);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created category for the user.
      */
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request, CreateCategoryAction $action): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:200|unique:categories',
-            'icon' => 'nullable|string|max:200',
-        ]);
+        try {
+            $category = $action->handle($request->user(), CategoryData::from($request->validated()));
+        } catch (Exception $e) {
+            Log::error('Failed to create category', ['exception' => $e]);
 
-        $userID = $request->user()->id;
-
-        //CHECK IF CATEGORY ALREADY EXIST
-        $slug = Str::slug($request->name) . '_' . $userID;
-        $isAlreadyExist = Category::where('slug', $slug)
-            ->where('user_id', $userID)
-            ->first();
-
-        if ($isAlreadyExist) {
-            return response()->json(['message' => 'Category already exist'], 400);
+            return response()->json([
+                'message' => 'Failed to create category',
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
+            ], 500);
         }
-
-        $category = Category::create([
-            'name' => $request->name,
-            'slug' => $slug,
-            'icon' => $request->icon ? $request->icon : null,
-            'user_id' => $userID
-        ]);
 
         return response()->json($category, 201);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified category.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateCategoryRequest $request, Category $category, UpdateCategoryAction $action): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:200',
-            'icon' => 'nullable|string|max:200'
-        ]);
+        Gate::authorize('update', $category);
 
-        $userID = $request->user()->id;
+        try {
+            $category = $action->handle($category, CategoryData::from($request->validated()));
+        } catch (Exception $e) {
+            Log::error('Failed to update category', ['exception' => $e]);
 
-        if (!$this->isCategoryBelongsToUser($id, $userID)) {
-            return response()->json(['message' => 'Unathorized'], 400);
+            return response()->json([
+                'message' => 'Failed to update category',
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
+            ], 500);
         }
-
-        if (!Category::find($id)) {
-            return response()->json(['message' => 'Category not found'], 404);
-        }
-
-        $slug = Str::slug($request->name) . '_' . $userID;
-        $isAlreadyExist = Category::where('slug', $slug)
-            ->where('user_id', $userID)
-            ->where('id', '!=', $id)
-            ->first();
-
-        if ($isAlreadyExist) {
-            return response()->json(['message' => 'Category already exist'], 400);
-        }
-
-        $category = Category::find($id);
-        $category->name = $request->name;
-        $category->slug = $slug;
-        $category->icon = $request->icon ? $request->icon : null;
-        $category->save();
 
         return response()->json($category, 200);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified category.
      */
-    public function destroy(Request $request, string $id)
+    public function destroy(Category $category, DeleteCategoryAction $action): JsonResponse
     {
-        if (!Category::find($id)) {
-            return response()->json(['message' => 'Category not found'], 404);
+        Gate::authorize('delete', $category);
+
+        try {
+            $action->handle($category);
+        } catch (Exception $e) {
+            Log::error('Failed to delete category', ['exception' => $e]);
+
+            return response()->json([
+                'message' => 'Category not deleted',
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
+            ], 500);
         }
 
-        if (!$this->isCategoryBelongsToUser($id, $request->user()->id)) {
-            return response()->json(['message' => 'Unathorized'], 400);
-        }
-
-        $isItemsExist = Payment::where('category_id', $id)->exists();
-        if ($isItemsExist) {
-            return response()->json(['message' => 'Category has items'], 400);
-        }
-
-        Category::destroy($id);
         return response()->json(['message' => 'Category deleted'], 200);
-    }
-
-    /**
-     * Check if category belongs to user
-     */
-    private function isCategoryBelongsToUser($id, $userID)
-    {
-        return Category::where('id', $id)
-            ->where('user_id', $userID)
-            ->exists();
     }
 }

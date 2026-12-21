@@ -19,10 +19,10 @@ class PaymentService
     public function getMonthlyPaymentsByCategory(int $userId, int $year, int $month): array
     {
         $categories = Category::query()
-            ->where(fn(Builder $query) => $query->where('primary', 1)->orWhere('user_id', $userId))
-            ->with(['payments' => fn(HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)])
+            ->where(fn (Builder $query) => $query->where('primary', 1)->orWhere('user_id', $userId))
+            ->with(['payments' => fn (HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)])
             ->get()
-            ->each(fn(Category $category) => $category->total = $category->payments->sum('amount'));
+            ->each(fn (Category $category) => $category->setAttribute('total', $category->payments->sum('amount')));
 
         return [
             'payments' => $categories,
@@ -61,7 +61,9 @@ class PaymentService
     {
         $startDate = CarbonImmutable::create($year, $month, 1)->startOfMonth();
 
-        return $query->where('user_id', $userId)
+        $query->where('user_id', $userId)
             ->whereBetween('date', [$startDate, $startDate->endOfMonth()]);
+
+        return $query;
     }
 }

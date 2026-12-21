@@ -2,77 +2,50 @@
 
 namespace App\Http\Controllers\API\V1\User;
 
+use App\Actions\User\UpdateUserProfileAction;
+use App\Data\UserProfileData;
 use App\Http\Controllers\Controller;
-use App\Models\Income;
-use App\Models\Payment;
-use App\Models\User;
-use App\Traits\ImageUploadTrait;
+use App\Http\Requests\UpdateUserProfileRequest;
+use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
-    use ImageUploadTrait;
-
     /**
-     * GET the oldest record year of the user
+     * Get the year of the user's oldest payment or income, or the current year when there are none.
      */
-    public function getRecordYears(Request $request)
+    public function getRecordYears(Request $request): JsonResponse
     {
-        $userID = $request->user()->id;
+        $user = $request->user();
 
-        if (!$userID) {
-            return response()->json(['error' => 'User not found'], 404);
-        }
+        $oldestDate = collect([
+            $user->payments()->min('date'),
+            $user->incomes()->min('date'),
+        ])->filter()->min();
 
-        $oldestPaymentRecord = Payment::where('user_id', $userID)->oldest('date')->first();
-        $oldestIncomeRecord = Income::where('user_id', $userID)->oldest('date')->first();
-        $paymentYear = Carbon::create($oldestPaymentRecord?->date ?? now());
-        $incomeYear = Carbon::create($oldestIncomeRecord?->date ?? now());
+        $year = $oldestDate ? Carbon::parse($oldestDate)->year : now()->year;
 
-        if ($paymentYear->lessThan($incomeYear)) {
-            return response()->json($paymentYear->year, 200);
-        } else {
-            return response()->json($incomeYear->year, 200);
-        }
+        return response()->json($year, 200);
     }
 
     /**
-     * Update user and user profile
-     * if the user has an avatar, delete the current avatar and upload the new one
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * Update the user's name and profile, replacing the avatar when a new one is uploaded.
      */
-    public function update(Request $request)
+    public function update(UpdateUserProfileRequest $request, UpdateUserProfileAction $action): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'default_currency' => 'required|string|max:3',
-        ]);
+        try {
+            $user = $action->handle($request->user(), UserProfileData::from($request->validated()));
+        } catch (Exception $e) {
+            Log::error('Failed to update profile', ['exception' => $e]);
 
-        $user = User::findOrFail($request->user()->id);
-
-        if ($request->hasFile('avatar')) {
-            $request->validate([
-                'avatar' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            ]);
-
-            $currentAvatar = $user->profile->avatar;
-            if ($currentAvatar) {
-                $this->deleteImage($currentAvatar);
-            }
-
-            $avatar = $this->uploadImage($request->file('avatar'), 'avatars');
-            $user->profile->avatar = $avatar;
-            $user->profile->save();
+            return response()->json([
+                'message' => 'Failed to update profile',
+                'error' => config('app.debug') ? $e->getMessage() : 'An error occurred',
+            ], 500);
         }
-
-        $user->name = $request->name;
-        $user->profile->default_currency = $request->default_currency;
-        $user->profile->save();
-        $user->save();
-
-        $user = $user->load('profile');
 
         return response()->json($user, 200);
     }

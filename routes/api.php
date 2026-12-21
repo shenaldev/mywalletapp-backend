@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\API\V1\Admin\CategoriesController;
 use App\Http\Controllers\API\V1\Auth\AuthController;
 use App\Http\Controllers\API\V1\Auth\EmailVerificationController;
-use App\Http\Controllers\API\V1\Admin\CategoriesController;
 use App\Http\Controllers\API\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\API\V1\Auth\SocialiteController;
 use App\Http\Controllers\API\V1\Common\PaymentMethodsController;
@@ -11,8 +11,8 @@ use App\Http\Controllers\API\V1\User\IncomesController;
 use App\Http\Controllers\API\V1\User\NoteController;
 use App\Http\Controllers\API\V1\User\PasswordController;
 use App\Http\Controllers\API\V1\User\PaymentsController;
-use App\Http\Controllers\API\V1\User\UserController;
 use App\Http\Controllers\API\V1\User\ReportsController;
+use App\Http\Controllers\API\V1\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,45 +26,44 @@ use Illuminate\Support\Facades\Route;
 |
  */
 
-//PUBLIC COMMON ROUTES
-Route::post("/remove-cookies", [AuthController::class, 'removeCookies']);
+// PUBLIC COMMON ROUTES
+Route::post('/remove-cookies', [AuthController::class, 'removeCookies']);
 
-
-//GUEST ROUTES FOR AUTHENTICATION
-Route::prefix("v1")->middleware("guest")->group(function () {
+// GUEST ROUTES FOR AUTHENTICATION
+Route::prefix('v1')->middleware('guest')->group(function () {
     Route::middleware('throttle:login')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
         Route::post('/oauth/{provider}', [SocialiteController::class, 'authenticate']);
     });
 
-    //EMAIL VERIFY
+    // EMAIL VERIFY
     Route::post('/email-verification', [EmailVerificationController::class, 'send'])
         ->middleware('throttle:emails');
     Route::post('/email-verify', [EmailVerificationController::class, 'verify']);
 
-    //FORGOT PASSWORD
+    // FORGOT PASSWORD
     Route::post('/forgot-password', [ForgotPasswordController::class, 'send_password_reset_email'])
         ->middleware('throttle:emails');
     Route::post('/forgot-password-verify', [ForgotPasswordController::class, 'verify_reset_token']);
     Route::post('/reset-password', [ForgotPasswordController::class, 'reset_password']);
 });
 
-//AUTHENTICATED ROUTES
+// AUTHENTICATED ROUTES
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('/check-token', [AuthController::class, 'checkToken']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/payment-methods', [PaymentMethodsController::class, 'index']);
 
-    //USER ROUTES
+    // USER ROUTES
     Route::prefix('user')->group(function () {
-        //User Category Routes
+        // User Category Routes
         Route::get('/categories', [UserCategoriesController::class, 'index']);
         Route::post('/categories', [UserCategoriesController::class, 'store']);
-        Route::put('/categories/{id}', [UserCategoriesController::class, 'update']);
-        Route::delete('/categories/{id}', [UserCategoriesController::class, 'destroy']);
+        Route::put('/categories/{category}', [UserCategoriesController::class, 'update']);
+        Route::delete('/categories/{category}', [UserCategoriesController::class, 'destroy']);
 
-        //User Routes
+        // User Routes
         Route::get('/record-years', [UserController::class, 'getRecordYears']);
         Route::put('/profile', [UserController::class, 'update']);
         Route::put('/password', [PasswordController::class, 'update_password']);
@@ -74,21 +73,20 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::get('payments/search', [PaymentsController::class, 'search']);
         Route::apiResource('payments', PaymentsController::class);
 
-        //Income Routes
+        // Income Routes
         Route::get('incomes/note/{id}', [NoteController::class, 'get_income_note']);
         Route::get('incomes/search', [IncomesController::class, 'search']);
         Route::apiResource('incomes', IncomesController::class);
 
-        //REPORT ROUTE
+        // REPORT ROUTE
         Route::get('/report/{year}', [ReportsController::class, 'index']);
     });
-
 
     /**
      * ADMIN DASHBOARD ROUTES
      */
     Route::prefix('admin')->middleware('admin')->group(function () {
-        //CATEGORY ROUTES
+        // CATEGORY ROUTES
         Route::get('/categories', [CategoriesController::class, 'index']);
         Route::post('/categories', [CategoriesController::class, 'store']);
         Route::put('/categories/{id}', [CategoriesController::class, 'update']);

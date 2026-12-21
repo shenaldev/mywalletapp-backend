@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Facade;
-
 return [
 
     /*
@@ -156,12 +154,12 @@ return [
     | Authentication Configs
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the authentication settings for your application. 
-    | You can define multiple authentication guards and providers, 
+    | Here you may specify the authentication settings for your application.
+    | You can define multiple authentication guards and providers,
     | allowing you to customize how users are authenticated and retrieved from your database.
     |
      */
     'auth' => [
         'token_name' => env('AUTH_TOKEN_NAME', 'auth_token'),
-    ]
+    ],
 ];

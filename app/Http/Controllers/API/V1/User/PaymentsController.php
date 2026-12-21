@@ -14,6 +14,7 @@ use App\Services\PaymentService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class PaymentsController extends Controller
@@ -65,26 +66,19 @@ class PaymentsController extends Controller
     /**
      * Display the specified payment.
      */
-    public function show(Request $request, string $id)
+    public function show(Payment $payment): JsonResponse
     {
-        $payment = Payment::where('id', '=', $id)
-            ->with(['category', 'payment_method', 'payment_note'])
-            ->where('user_id', $request->user()->id)
-            ->firstOrFail();
+        Gate::authorize('view', $payment);
 
-        return response()->json($payment);
+        return response()->json($payment->load(['category', 'payment_method', 'payment_note']));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdatePaymentRequest $request, string $id, UpdatePaymentAction $action): JsonResponse
+    public function update(UpdatePaymentRequest $request, Payment $payment, UpdatePaymentAction $action): JsonResponse
     {
-        $payment = Payment::findOrFail($id);
-
-        if ($payment->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        Gate::authorize('update', $payment);
 
         try {
             $payment = $action->handle($payment, PaymentData::from($request->validated()));
@@ -106,13 +100,9 @@ class PaymentsController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, string $id, DeletePaymentAction $action): JsonResponse
+    public function destroy(Payment $payment, DeletePaymentAction $action): JsonResponse
     {
-        $payment = Payment::findOrFail($id);
-
-        if ($payment->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        Gate::authorize('delete', $payment);
 
         try {
             $action->handle($payment);
@@ -131,7 +121,7 @@ class PaymentsController extends Controller
     /**
      * Search Payment
      */
-    public function search(Request $request)
+    public function search(Request $request): JsonResponse
     {
         $request->validate([
             'query' => 'required|string|min:1|max:255',
@@ -144,9 +134,9 @@ class PaymentsController extends Controller
 
         $payments = Payment::where('user_id', $userId)
             ->where('name', 'like', "%{$query}%")
-            ->when($from && $to, fn($q) => $q->whereBetween('date', [$from, $to]))
-            ->when($from && ! $to, fn($q) => $q->where('date', '>=', $from))
-            ->when(! $from && $to, fn($q) => $q->where('date', '<=', $to))
+            ->when($from && $to, fn ($q) => $q->whereBetween('date', [$from, $to]))
+            ->when($from && ! $to, fn ($q) => $q->where('date', '>=', $from))
+            ->when(! $from && $to, fn ($q) => $q->where('date', '<=', $to))
             ->orderBy('date', 'desc')
             ->limit(30)
             ->get();
