@@ -62,7 +62,7 @@ class PaymentService
         $startDate = CarbonImmutable::create($year, $month, 1)->startOfMonth();
 
         $query->where('user_id', $userId)
-            ->whereBetween('date', [$startDate, $startDate->endOfMonth()]);
+            ->whereBetween('date', [$startDate->toDateString(), $startDate->endOfMonth()->toDateString()]);
 
         return $query;
     }
