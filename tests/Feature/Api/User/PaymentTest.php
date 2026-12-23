@@ -77,6 +77,21 @@ describe('index category view', function () {
             ->and((float) $response->json('total'))->toBe(125.5);
     });
 
+    it('orders payments within a category by latest date, then newest id first', function () {
+        $user = actAsUser();
+        $shared = ['category_id' => createPaymentCategory()->id, 'payment_method_id' => createPaymentMethod()->id];
+        $middle = createPayment($user, ['date' => '2026-03-10', ...$shared]);
+        $latest = createPayment($user, ['date' => '2026-03-20', ...$shared]);
+        $oldest = createPayment($user, ['date' => '2026-03-01', ...$shared]);
+        $middleNewer = createPayment($user, ['date' => '2026-03-10', ...$shared]);
+
+        $response = $this->getJson('/api/v1/user/payments?year=2026&month=3&view=category');
+
+        $response->assertOk();
+        expect($response->json('payments.0.payments.*.id'))
+            ->toBe([$latest->id, $middleNewer->id, $middle->id, $oldest->id]);
+    });
+
     it('lists primary categories with no payments and a zero total for an empty month', function () {
         actAsUser();
         createPaymentCategory('Food');

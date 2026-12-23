@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PaymentService
 {
     /**
-     * Get the user's payments for the given month grouped by category, each with its total.
+     * Get the user's payments for the given month grouped by category, latest first, each with its total.
      *
      * @return array{payments: Collection<int, Category>, total: float|int}
      */
@@ -20,7 +20,9 @@ class PaymentService
     {
         $categories = Category::query()
             ->where(fn (Builder $query) => $query->where('primary', 1)->orWhere('user_id', $userId))
-            ->with(['payments' => fn (HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)])
+            ->with(['payments' => fn (HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)
+                ->orderByDesc('date')
+                ->orderByDesc('id')])
             ->get()
             ->each(fn (Category $category) => $category->setAttribute('total', $category->payments->sum('amount')));
 
