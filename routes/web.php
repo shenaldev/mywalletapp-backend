@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 |
  */
 
+require __DIR__ . '/_dashboard.php';
+
 Route::get('/', [FrontendController::class, 'index'])->name('home');
 Route::get('/terms-conditions', [FrontendController::class, 'terms_conditions'])->name('terms-conditions');
 Route::get('/privacy-policy', [FrontendController::class, 'privacy_policy'])->name('privacy-policy');

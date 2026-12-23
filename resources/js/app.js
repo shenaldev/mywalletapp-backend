@@ -13,11 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     heroTl
         .from("#nav", { y: -40, opacity: 0, duration: 0.6 })
         .from(".hero-badge", { y: 16, opacity: 0, duration: 0.5 }, "-=0.2")
-        .from(
-            ".hero-title",
-            { y: 30, opacity: 0, duration: 0.7, clearProps: "all" },
-            "-=0.3",
-        )
+        .from(".hero-title", { y: 30, opacity: 0, duration: 0.7, clearProps: "all" }, "-=0.3")
         .from(".hero-subtitle", { y: 20, opacity: 0, duration: 0.6 }, "-=0.35")
         .from(".hero-cta", { y: 20, opacity: 0, duration: 0.6 }, "-=0.3")
         .from(".hero-stats", { y: 20, opacity: 0, duration: 0.6 }, "-=0.3");
