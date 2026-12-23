@@ -1,7 +1,7 @@
 import { createInertiaApp } from "@inertiajs/react";
 import { Toaster } from "sonner";
 
-import { initializeTheme } from "@/hooks/use-appearence";
+import { initializeTheme } from "@/hooks/use-appearance";
 
 const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 

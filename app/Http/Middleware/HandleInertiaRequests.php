@@ -42,9 +42,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user()?->only('id', 'name', 'email', 'created_at', 'updated_at'),
             ],
             'page' => [
-                'error' => fn () => $request->session()->get('error'),
-                'success' => fn () => $request->session()->get('success'),
+                'error' => fn() => $request->session()->get('error'),
+                'success' => fn() => $request->session()->get('success'),
             ],
+            'queryParams' => fn() => $request->query(),
         ];
     }
 }
