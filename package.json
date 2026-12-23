@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "dev": "vp dev",
         "check": "vp check",
@@ -38,7 +38,7 @@
         "globals": "^17.15.1",
         "laravel-vite-plugin": "^3.2.2",
         "typescript": "^7.1.2",
-        "vite": "^8.4.5",
-        "vite-plus": "^1.11"
+        "vite": "catalog:",
+        "vite-plus": "catalog:"
     }
 }
