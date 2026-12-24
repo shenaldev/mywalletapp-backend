@@ -18,6 +18,9 @@ export default defineConfig({
         inertia(),
         react(),
         tailwindcss(),
+        wayfinder({
+            formVariants: true,
+        }),
     ],
     server: {
         watch: {

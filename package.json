@@ -33,6 +33,7 @@
         "use-debounce": "^10.1.2"
     },
     "devDependencies": {
+        "@laravel/vite-plugin-wayfinder": "^0.1.15",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "globals": "^17.15.1",
