@@ -1,7 +1,9 @@
+import AppLayout from "@/layouts/dashboard/app_layout";
+
 export default function DashboardPage() {
     return (
-        <div>
-            <h1>Hello, Welcome to dashboard.</h1>
-        </div>
+        <AppLayout title="Dashboard">
+            <h1>Dashboard</h1>
+        </AppLayout>
     );
 }
