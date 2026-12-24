@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { useInitials } from "@/hooks/use-initials";
+import { logout } from "@/routes";
 
 export function NavUser() {
     const { isMobile } = useSidebar();
@@ -20,7 +21,7 @@ export function NavUser() {
     const getInitials = useInitials();
 
     function handleLogout() {
-        router.post("/dashboard/logout");
+        router.post(logout.url());
     }
 
     if (!auth.user) return null;
