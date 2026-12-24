@@ -49,6 +49,9 @@ export default defineConfig({
             "CLAUDE.md",
             "boost.json",
         ],
+        rules: {
+            "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+        },
         options: {
             denyWarnings: true,
             typeAware: true,

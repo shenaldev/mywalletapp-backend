@@ -1,19 +1,14 @@
 import { Form, usePage } from "@inertiajs/react";
+
+import { login } from "@/actions/App/Http/Controllers/Auth/LoginController";
+import { ErrorAlert } from "@/components/elements/error-alerts";
+import FormInput from "@/components/elements/form/form-inputs";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldGroup } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import AuthLayout from "@/layouts/dashboard/auth_layout";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import { FieldGroup } from "@/components/ui/field";
-import FormInput from "@/components/elements/form/form-inputs";
-import { ErrorAlert } from "@/components/elements/error-alerts";
-import { login } from "@/actions/App/Http/Controllers/Auth/LoginController";
 
 export default function Login() {
     const { page } = usePage().props;
@@ -23,9 +18,7 @@ export default function Login() {
             <Card>
                 <CardHeader>
                     <CardTitle>Login to your account</CardTitle>
-                    <CardDescription>
-                        Enter your email below to login to your account
-                    </CardDescription>
+                    <CardDescription>Enter your email below to login to your account</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Form
@@ -37,9 +30,7 @@ export default function Login() {
                         {({ processing, errors }) => (
                             <>
                                 <FieldGroup>
-                                    {page.error && (
-                                        <ErrorAlert error={page.error} />
-                                    )}
+                                    {page.error && <ErrorAlert error={page.error} />}
                                     <FormInput
                                         id="email"
                                         type="email"
@@ -53,9 +44,7 @@ export default function Login() {
                                     />
                                     <div className="grid gap-2">
                                         <div className="flex items-center">
-                                            <Label htmlFor="password">
-                                                Password
-                                            </Label>
+                                            <Label htmlFor="password">Password</Label>
                                             {/*  <TextLink
                                                 href={forgotPassword.index()}
                                                 className="ml-auto text-sm"
