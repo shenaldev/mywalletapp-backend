@@ -23,6 +23,7 @@ class PaymentService
             ->with(['payments' => fn (HasMany $query) => $this->scopeToUserMonth($query, $userId, $year, $month)
                 ->orderByDesc('date')
                 ->orderByDesc('id')])
+            ->ordered()
             ->get()
             ->each(fn (Category $category) => $category->setAttribute('total', $category->payments->sum('amount')));
 

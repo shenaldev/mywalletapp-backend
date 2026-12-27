@@ -12,6 +12,7 @@ export type Category = {
     slug: string;
     icon: string | null;
     primary: boolean;
+    sort_order: number;
     user_id: number | null;
     created_at: string;
     updated_at: string;

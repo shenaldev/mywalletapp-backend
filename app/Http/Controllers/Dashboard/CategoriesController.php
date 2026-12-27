@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Actions\Category\CreateCategoryAction;
 use App\Actions\Category\DeleteCategoryAction;
+use App\Actions\Category\MoveCategoryAction;
 use App\Actions\Category\UpdateCategoryAction;
 use App\Data\CategoryData;
+use App\Data\MoveCategoryData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\MoveCategoryRequest;
 use App\Http\Requests\Dashboard\StoreCategoryRequest;
 use App\Http\Requests\Dashboard\UpdateCategoryRequest;
 use App\Models\Category;
@@ -68,6 +71,24 @@ class CategoriesController extends Controller
             return inertiaSuccessRedirectBack('Category updated successfully.');
         } catch (Exception $e) {
             Log::error('Failed to update category', ['exception' => $e]);
+
+            return inertiaErrorRedirectBack('Something went wrong. Please try again later.');
+        }
+    }
+
+    /**
+     * Move the primary category one place up or down.
+     */
+    public function move(MoveCategoryRequest $request, Category $category, MoveCategoryAction $action): RedirectResponse
+    {
+        abort_unless((bool) $category->primary, 404);
+
+        try {
+            $action->handle($category, MoveCategoryData::from($request->validated()));
+
+            return redirect()->back();
+        } catch (Exception $e) {
+            Log::error('Failed to move category', ['exception' => $e]);
 
             return inertiaErrorRedirectBack('Something went wrong. Please try again later.');
         }

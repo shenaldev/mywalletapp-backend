@@ -43,6 +43,14 @@ class Category extends Model
     }
 
     /**
+     * Get the position after the last primary category.
+     */
+    public static function nextSortOrder(): int
+    {
+        return (int) static::query()->where('primary', true)->max('sort_order') + 1;
+    }
+
+    /**
      * Build the category slug. Custom categories get a user suffix so the slug is unique per user.
      */
     public static function makeSlug(string $name, ?int $userId): string

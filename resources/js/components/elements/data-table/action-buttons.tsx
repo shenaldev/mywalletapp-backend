@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { EyeIcon, PenIcon, TrashIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, EyeIcon, PenIcon, TrashIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -42,6 +42,26 @@ export function DeleteButton({ onClick }: Props) {
     return (
         <Button variant="outline" size="icon-xs" className="bg-red-50 dark:bg-red-700/20" onClick={onClick}>
             <TrashIcon className="text-red-600 dark:text-red-400" />
+        </Button>
+    );
+}
+
+type MoveButtonProps = {
+    direction: "up" | "down";
+    onClick: () => void;
+    disabled?: boolean;
+};
+
+export function MoveButton({ direction, onClick, disabled }: MoveButtonProps) {
+    return (
+        <Button
+            variant="outline"
+            size="icon-xs"
+            aria-label={`Move ${direction}`}
+            onClick={onClick}
+            disabled={disabled}
+        >
+            {direction === "up" ? <ArrowUpIcon /> : <ArrowDownIcon />}
         </Button>
     );
 }

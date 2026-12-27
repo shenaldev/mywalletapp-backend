@@ -8,5 +8,6 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth', 'admin'])->g
     Route::get('/', [DashboardController::class, 'index'])->name('index');
 
     // CATEGORY ROUTES
+    Route::patch('categories/{category}/move', [CategoriesController::class, 'move'])->name('categories.move');
     Route::resource('categories', CategoriesController::class)->only(['index', 'store', 'update', 'destroy']);
 });
