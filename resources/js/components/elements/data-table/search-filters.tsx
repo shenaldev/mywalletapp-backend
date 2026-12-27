@@ -4,26 +4,20 @@ import { useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import { getFilterParams } from "@/lib/utils";
 
 type Props = {
-    currentPage: number;
     path: string;
     placeholder?: string;
 };
 
-export default function DataTableSearchFilter({ currentPage, path, placeholder }: Props) {
+export default function DataTableSearchFilter({ path, placeholder }: Props) {
     const { queryParams } = usePage<{ queryParams: { query?: string } }>().props;
     const [query, setQuery] = useState(queryParams.query ?? "");
 
     const handleQuery = useDebouncedCallback((value) => {
-        router.get(
-            "",
-            {
-                page: currentPage,
-                query: value,
-            },
-            { preserveState: true, replace: true },
-        );
+        const { url, searchParams } = getFilterParams([{ key: "query", value }]);
+        router.get(url, searchParams, { preserveState: true, replace: true });
     }, 300);
 
     return (

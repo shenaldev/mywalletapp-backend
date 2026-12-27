@@ -42,9 +42,7 @@ export default function DataTable<TData extends RowData>({
     return (
         <div>
             <div className="mb-2 flex items-center gap-2">
-                {!noFilter && isPaginated && (
-                    <DataTableSearchFilter currentPage={data.current_page} path={data.path} />
-                )}
+                {!noFilter && isPaginated && <DataTableSearchFilter path={data.path} />}
 
                 {/* ACTION ELEMENT SLOT */}
                 {action}
