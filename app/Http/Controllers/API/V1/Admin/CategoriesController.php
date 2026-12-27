@@ -43,6 +43,7 @@ class CategoriesController extends Controller
             'slug' => $slug,
             'icon' => $request->icon ? $request->icon : null,
             'primary' => $request->primary ? $request->primary : false,
+            'sort_order' => $request->primary ? Category::nextSortOrder() : 0,
         ]);
 
         return response()->json($category, 201);

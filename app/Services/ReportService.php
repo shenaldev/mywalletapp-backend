@@ -103,8 +103,7 @@ class ReportService
 
         $categories = Category::query()
             ->where(fn (Builder $query) => $query->where('primary', true)->orWhere('user_id', $userId))
-            ->orderByDesc('primary')
-            ->orderBy('id')
+            ->ordered()
             ->get(['id', 'name', 'slug', 'icon']);
 
         return array_values($categories->map(fn (Category $category): array => [

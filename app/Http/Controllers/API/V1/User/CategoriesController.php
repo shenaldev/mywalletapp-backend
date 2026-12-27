@@ -26,8 +26,7 @@ class CategoriesController extends Controller
     {
         $categories = Category::query()
             ->where(fn (Builder $query) => $query->where('primary', true)->orWhere('user_id', $request->user()->id))
-            ->orderByDesc('primary')
-            ->orderBy('id')
+            ->ordered()
             ->get();
 
         return response()->json($categories, 200);
