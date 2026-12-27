@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 class Category extends Model
 {
     protected $fillable = [
-        'name', 'slug', 'icon', 'primary', 'user_id',
+        'name', 'slug', 'icon', 'primary', 'sort_order', 'user_id',
     ];
 
     /**
@@ -28,6 +29,17 @@ class Category extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Order primary categories first in the order set by the admin, then users' own categories by id.
+     *
+     * @param  Builder<Category>  $query
+     */
+    #[Scope]
+    protected function ordered(Builder $query): void
+    {
+        $query->orderByDesc('primary')->orderBy('sort_order')->orderBy('id');
     }
 
     /**
