@@ -5,7 +5,8 @@ import { destroy } from "@/actions/App/Http/Controllers/Dashboard/CategoriesCont
 import DeleteConfirmDialog from "@/components/elements/dialogs/delete-confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import CategoryDataTable from "@/features/category/category-data-table";
-import CategoryFormDialog from "@/features/category/category-form-dialog";
+import CreateCategoryForm from "@/features/category/create-category-form";
+import UpdateCategoryForm from "@/features/category/update-category-form";
 import AppLayout from "@/layouts/dashboard/app_layout";
 import type { CategoryTableData, PaginatedData } from "@/types";
 
@@ -14,13 +15,14 @@ type Props = {
 };
 
 export default function CategoriesPage({ categories }: Props) {
-    const [formOpen, setFormOpen] = useState(false);
+    const [createOpen, setCreateOpen] = useState(false);
+    const [editOpen, setEditOpen] = useState(false);
     const [editing, setEditing] = useState<CategoryTableData | null>(null);
     const [deleting, setDeleting] = useState<CategoryTableData | null>(null);
 
-    function openForm(category: CategoryTableData | null) {
+    function openEdit(category: CategoryTableData) {
         setEditing(category);
-        setFormOpen(true);
+        setEditOpen(true);
     }
 
     function confirmDelete() {
@@ -36,16 +38,20 @@ export default function CategoriesPage({ categories }: Props) {
         <AppLayout title="Categories" breadcrumb={[{ title: "Categories", href: null }]}>
             <CategoryDataTable
                 categories={categories}
-                onEdit={openForm}
+                onEdit={openEdit}
                 onDelete={setDeleting}
                 action={
-                    <Button className="ml-auto" onClick={() => openForm(null)}>
+                    <Button className="ml-auto" onClick={() => setCreateOpen(true)}>
                         Create category
                     </Button>
                 }
             />
 
-            <CategoryFormDialog open={formOpen} category={editing} onClose={() => setFormOpen(false)} />
+            <CreateCategoryForm open={createOpen} onClose={() => setCreateOpen(false)} />
+
+            {editing && (
+                <UpdateCategoryForm open={editOpen} category={editing} onClose={() => setEditOpen(false)} />
+            )}
 
             <DeleteConfirmDialog
                 open={deleting !== null}
