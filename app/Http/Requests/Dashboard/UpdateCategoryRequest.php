@@ -28,7 +28,6 @@ class UpdateCategoryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:200', Rule::unique('categories')->ignore($this->route('category'))],
             'icon' => 'nullable|string|max:200',
-            'primary' => 'required|boolean',
         ];
     }
 

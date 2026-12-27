@@ -21,7 +21,7 @@ use Inertia\Response;
 class CategoriesController extends Controller
 {
     /**
-     * Display all categories, including the custom ones created by users.
+     * Display the primary categories. Users' own categories are not listed here.
      */
     public function index(Request $request): Response
     {
@@ -29,10 +29,9 @@ class CategoriesController extends Controller
         $pageSize = min(max($request->integer('page_size', 15), 1), 100);
 
         $categories = Category::query()
-            ->with('user:id,name')
+            ->where('primary', true)
             ->when($search !== '', fn (Builder $query) => $query->whereLike('name', "%{$search}%"))
-            ->orderByDesc('primary')
-            ->orderBy('id')
+            ->ordered()
             ->paginate($pageSize)
             ->withQueryString();
 
@@ -42,12 +41,12 @@ class CategoriesController extends Controller
     }
 
     /**
-     * Store a newly created category that belongs to no user.
+     * Store a newly created primary category that belongs to no user.
      */
     public function store(StoreCategoryRequest $request, CreateCategoryAction $action): RedirectResponse
     {
         try {
-            $action->handle(null, CategoryData::from($request->validated()));
+            $action->handle(null, CategoryData::from([...$request->validated(), 'primary' => true]));
 
             return inertiaRedirectWithSuccess('Category created successfully.')
                 ->route('dashboard.categories.index');

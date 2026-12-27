@@ -27,7 +27,6 @@ class StoreCategoryRequest extends FormRequest
         return [
             'name' => 'required|string|max:200|unique:categories',
             'icon' => 'nullable|string|max:200',
-            'primary' => 'required|boolean',
         ];
     }
 
