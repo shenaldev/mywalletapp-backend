@@ -5,3 +5,14 @@ export type User = {
     created_at: string;
     updated_at: string;
 };
+
+export type Category = {
+    id: number;
+    name: string;
+    slug: string;
+    icon: string | null;
+    primary: boolean;
+    user_id: number | null;
+    created_at: string;
+    updated_at: string;
+};

@@ -1,4 +1,4 @@
-import { User } from "./models";
+import { Category, User } from "./models";
 
 /*
 |--------------------------------------------------
@@ -36,3 +36,6 @@ export type Auth = {
 | RESPONSE TYPES
 |--------------------------------------------------
 */
+export type CategoryTableData = Category & {
+    user: Pick<User, "id" | "name"> | null;
+};

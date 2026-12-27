@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -22,17 +23,26 @@ class Category extends Model
     }
 
     /**
-     * Build the slug for a user's custom category, unique per user.
+     * @return BelongsTo<User, $this>
      */
-    public static function makeSlug(string $name, int $userId): string
+    public function user(): BelongsTo
     {
-        return Str::slug($name).'_'.$userId;
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Build the category slug. Custom categories get a user suffix so the slug is unique per user.
+     */
+    public static function makeSlug(string $name, ?int $userId): string
+    {
+        return $userId === null ? Str::slug($name) : Str::slug($name).'_'.$userId;
     }
 
     /**
      * Determine whether the user already has a category whose slug matches the given name.
+     * A null user checks the categories that belong to no one.
      */
-    public static function slugExistsForUser(string $name, int $userId, ?int $ignoreCategoryId = null): bool
+    public static function slugExistsForUser(string $name, ?int $userId, ?int $ignoreCategoryId = null): bool
     {
         return static::query()
             ->where('slug', static::makeSlug($name, $userId))
