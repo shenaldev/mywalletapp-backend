@@ -30,7 +30,7 @@
         "sonner": "^2.0.8",
         "tailwindcss": "^4.3.5",
         "tw-animate-css": "^1.5.0",
-        "use-debounce": "^10.1.2"
+        "use-debounce": "^10.1.3"
     },
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.15",

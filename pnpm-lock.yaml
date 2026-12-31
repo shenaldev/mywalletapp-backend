@@ -78,8 +78,8 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
       use-debounce:
-        specifier: ^10.1.2
-        version: 10.1.2(react@19.3.1)
+        specifier: ^10.1.3
+        version: 10.1.3(react@19.3.1)
     devDependencies:
       '@laravel/vite-plugin-wayfinder':
         specifier: ^0.1.15
@@ -2227,8 +2227,8 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
-  use-debounce@10.1.2:
-    resolution: {integrity: sha512-q+nNvuiazCf7pr1OAj/pnQQC7fR/pusukkaH0X7cWyAWyqt6E4/Pz4YGeI+6RtGTWkrucat2AHT9Pa5BDOfyXA==}
+  use-debounce@10.1.3:
+    resolution: {integrity: sha512-lhvCO7O8m4vNztfFBL7I3Ox7XEXRgJ14md7Li6lHE3kWVEjLU2afCBD/uDCABJxxLDiAGcKWWHsKT+nV0IrBWg==}
     engines: {node: '>= 16.0.0'}
     peerDependencies:
       react: '*'
@@ -4129,7 +4129,7 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
-  use-debounce@10.1.2(react@19.3.1):
+  use-debounce@10.1.3(react@19.3.1):
     dependencies:
       react: 19.3.1
 
